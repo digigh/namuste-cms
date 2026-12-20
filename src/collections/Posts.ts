@@ -111,30 +111,48 @@ export const Posts: CollectionConfig = {
       },
     },
     {
-      name: 'coverImage',
-      type: 'upload',
-      relationTo: 'media',
-    },
-    {
-      name: 'excerpt',
-      type: 'textarea',
-      admin: {
-        description: 'Short summary shown on the blog listing page and in link previews.',
-      },
-    },
-    {
-      type: 'ui',
-      name: 'aiAssist',
-      admin: {
-        components: {
-          Field: '/components/GenerateWithAI#GenerateWithAI',
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Content',
+          fields: [
+            {
+              name: 'excerpt',
+              type: 'textarea',
+              admin: {
+                description: 'Short summary shown on the blog listing page and in link previews.',
+              },
+            },
+            {
+              type: 'ui',
+              name: 'aiAssist',
+              admin: {
+                components: {
+                  Field: '/components/GenerateWithAI#GenerateWithAI',
+                },
+              },
+            },
+            {
+              name: 'content',
+              type: 'richText',
+              required: true,
+            },
+          ],
         },
-      },
-    },
-    {
-      name: 'content',
-      type: 'richText',
-      required: true,
+        {
+          label: 'Media',
+          fields: [
+            {
+              name: 'coverImage',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description: 'Shown on the blog listing page, the post header, and link previews.',
+              },
+            },
+          ],
+        },
+      ],
     },
   ],
 }

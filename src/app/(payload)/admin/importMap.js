@@ -25,6 +25,8 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { AdminBranding as AdminBranding_e0ddcb63f1b1b3625cdefa5bde350f02 } from '../../../components/AdminBranding'
 import { AdminIcon as AdminIcon_e30df20e416e78fe7950694ff579c893 } from '../../../components/AdminIcon'
 import { AdminLogo as AdminLogo_48bd4f5ed20a278ca9298ebbc521db88 } from '../../../components/AdminLogo'
+import { PendingCommentsBadge as PendingCommentsBadge_b17bc3153109f4cb8269245289336e0a } from '../../../components/PendingCommentsBadge'
+import { DashboardOverview as DashboardOverview_c1ce3acc1865da19bed5678570fdd489 } from '../../../components/DashboardOverview'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -56,5 +58,7 @@ export const importMap = {
   "/components/AdminBranding#AdminBranding": AdminBranding_e0ddcb63f1b1b3625cdefa5bde350f02,
   "/components/AdminIcon#AdminIcon": AdminIcon_e30df20e416e78fe7950694ff579c893,
   "/components/AdminLogo#AdminLogo": AdminLogo_48bd4f5ed20a278ca9298ebbc521db88,
+  "/components/PendingCommentsBadge#PendingCommentsBadge": PendingCommentsBadge_b17bc3153109f4cb8269245289336e0a,
+  "/components/DashboardOverview#DashboardOverview": DashboardOverview_c1ce3acc1865da19bed5678570fdd489,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

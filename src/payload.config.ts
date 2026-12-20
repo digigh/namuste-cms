@@ -42,6 +42,8 @@ export default buildConfig({
         Logo: '/components/AdminLogo#AdminLogo',
         Icon: '/components/AdminIcon#AdminIcon',
       },
+      beforeDashboard: ['/components/DashboardOverview#DashboardOverview'],
+      afterNavLinks: ['/components/PendingCommentsBadge#PendingCommentsBadge'],
     },
   },
   collections: [Users, Media, Posts, Tags, Comments],

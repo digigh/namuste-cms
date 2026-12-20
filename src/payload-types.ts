@@ -182,7 +182,6 @@ export interface Post {
   publishedAt?: string | null;
   author?: (number | null) | User;
   tags?: (number | Tag)[] | null;
-  coverImage?: (number | null) | Media;
   /**
    * Short summary shown on the blog listing page and in link previews.
    */
@@ -202,6 +201,10 @@ export interface Post {
     };
     [k: string]: unknown;
   };
+  /**
+   * Shown on the blog listing page, the post header, and link previews.
+   */
+  coverImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -374,9 +377,9 @@ export interface PostsSelect<T extends boolean = true> {
   publishedAt?: T;
   author?: T;
   tags?: T;
-  coverImage?: T;
   excerpt?: T;
   content?: T;
+  coverImage?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
