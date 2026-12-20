@@ -32,6 +32,17 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    meta: {
+      titleSuffix: ' - Namusté CMS',
+      icons: [{ url: '/logo-icon.png', type: 'image/png' }],
+    },
+    components: {
+      header: ['/components/AdminBranding#AdminBranding'],
+      graphics: {
+        Logo: '/components/AdminLogo#AdminLogo',
+        Icon: '/components/AdminIcon#AdminIcon',
+      },
+    },
   },
   collections: [Users, Media, Posts, Tags, Comments],
   editor: lexicalEditor(),
