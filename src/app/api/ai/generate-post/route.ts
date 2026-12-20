@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   let completion
   try {
     completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o',
+      model: process.env.OPENAI_MODEL || 'gpt-5.1-mini',
       messages: [
         {
           role: 'system',
