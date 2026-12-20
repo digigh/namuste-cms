@@ -1,13 +1,27 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Button, useFormFields } from '@payloadcms/ui'
+import { Banner, Button, TextInput, useFormFields } from '@payloadcms/ui'
+
+const SparkleIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2-5.2-1.8 5.2-1.8L12 2.5z"
+      fill="currentColor"
+    />
+    <path
+      d="M19 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"
+      fill="currentColor"
+    />
+  </svg>
+)
 
 export const GenerateWithAI: React.FC = () => {
   const [topic, setTopic] = useState('')
   const [tone, setTone] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState(false)
 
   const dispatchFields = useFormFields(([, dispatch]) => dispatch)
 
@@ -19,6 +33,7 @@ export const GenerateWithAI: React.FC = () => {
 
     setLoading(true)
     setError(null)
+    setDone(false)
 
     try {
       const res = await fetch('/api/ai/generate-post', {
@@ -36,6 +51,7 @@ export const GenerateWithAI: React.FC = () => {
       dispatchFields({ type: 'UPDATE', path: 'title', value: data.title })
       dispatchFields({ type: 'UPDATE', path: 'excerpt', value: data.excerpt })
       dispatchFields({ type: 'UPDATE', path: 'content', value: data.content })
+      setDone(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
     } finally {
@@ -46,44 +62,72 @@ export const GenerateWithAI: React.FC = () => {
   return (
     <div
       style={{
-        border: '1px dashed var(--theme-elevation-200)',
-        borderRadius: 6,
-        padding: 16,
-        marginBottom: 20,
+        background: 'var(--theme-elevation-50)',
+        border: '1px solid var(--theme-elevation-150)',
+        borderRadius: 'var(--style-radius-m, 6px)',
+        padding: '20px 20px 16px',
+        marginBottom: 24,
       }}
     >
-      <div style={{ fontWeight: 600, marginBottom: 8 }}>Generate draft with AI</div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-        <input
-          placeholder="Topic, e.g. 'Why clinics miss 30% of calls'"
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          marginBottom: 14,
+          color: 'var(--theme-text)',
+        }}
+      >
+        <span style={{ color: 'var(--theme-success-500)', display: 'flex' }}>
+          <SparkleIcon />
+        </span>
+        <span style={{ fontWeight: 600, fontSize: 14 }}>Generate draft with AI</span>
+      </div>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gap: 16,
+          marginBottom: 16,
+        }}
+      >
+        <TextInput
+          path="aiTopic"
+          label="Topic"
+          placeholder="e.g. Why clinics miss 30% of calls"
           value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          style={{
-            flex: '1 1 260px',
-            padding: '8px 10px',
-            borderRadius: 4,
-            border: '1px solid var(--theme-elevation-200)',
-          }}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTopic(e.target.value)}
         />
-        <input
-          placeholder="Tone (optional), e.g. 'friendly, confident'"
+        <TextInput
+          path="aiTone"
+          label="Tone (optional)"
+          placeholder="e.g. friendly, confident"
           value={tone}
-          onChange={(e) => setTone(e.target.value)}
-          style={{
-            flex: '1 1 200px',
-            padding: '8px 10px',
-            borderRadius: 4,
-            border: '1px solid var(--theme-elevation-200)',
-          }}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTone(e.target.value)}
         />
-        <Button onClick={handleGenerate} disabled={loading} buttonStyle="primary">
+      </div>
+
+      {error && (
+        <div style={{ marginBottom: 14 }}>
+          <Banner type="error">{error}</Banner>
+        </div>
+      )}
+      {done && !error && (
+        <div style={{ marginBottom: 14 }}>
+          <Banner type="success">
+            Draft generated — review the title, excerpt and body below before publishing.
+          </Banner>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <Button onClick={handleGenerate} disabled={loading} buttonStyle="primary" size="small">
           {loading ? 'Generating…' : 'Generate draft'}
         </Button>
-      </div>
-      {error && <div style={{ color: 'var(--theme-error-500)', marginBottom: 4 }}>{error}</div>}
-      <div style={{ fontSize: 12, opacity: 0.7 }}>
-        Fills in the title, excerpt and body below. Always review and edit before publishing — this
-        is a starting draft, not a final post.
+        <span style={{ fontSize: 12, color: 'var(--theme-elevation-500)' }}>
+          Always review and edit before publishing — this is a starting draft, not a final post.
+        </span>
       </div>
     </div>
   )
