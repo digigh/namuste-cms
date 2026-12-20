@@ -42,28 +42,35 @@ This project is deployed independently of anything else on the server: its own D
    docker compose -f docker-compose.prod.yml up -d --build
    ```
    This starts two containers on their own `namuste-cms-net` Docker network: the app (bound only to `127.0.0.1:3100`, not exposed directly to the internet) and its own Postgres (not exposed to the host at all — only reachable from the app container).
-5. **Nginx** — add a server block proxying `namuste-cms.connectomni.in` to `127.0.0.1:3100`, then get a TLS cert for it (e.g. `sudo certbot --nginx -d namuste-cms.connectomni.in`). Example block:
-   ```nginx
-   server {
-     server_name namuste-cms.connectomni.in;
-     listen 80;
-     location / {
-       proxy_pass http://127.0.0.1:3100;
-       proxy_set_header Host $host;
-       proxy_set_header X-Real-IP $remote_addr;
-       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-       proxy_set_header X-Forwarded-Proto $scheme;
+5. **Run the database migration** (first deploy only, and again after any future schema change — i.e. any new migration file committed):
+   ```bash
+   docker compose -f docker-compose.prod.yml run --rm migrate
+   ```
+6. **Reverse proxy** — if the server uses **Caddy** (check `/etc/caddy/conf.d/`), add a file there, e.g. `/etc/caddy/conf.d/namuste-cms.caddy`:
+   ```caddyfile
+   namuste-cms.connectomni.in {
+     encode gzip
+     header {
+       X-Frame-Options DENY
+       X-Content-Type-Options nosniff
+       Referrer-Policy same-origin
      }
+     reverse_proxy 127.0.0.1:3100
    }
    ```
-6. **Visit `https://namuste-cms.connectomni.in/admin`** and create the first admin user.
-7. **On `namuste-site`**, set `CMS_URL` and `NEXT_PUBLIC_CMS_URL` to `https://namuste-cms.connectomni.in` in its production environment (Vercel project settings).
+   then `sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && sudo systemctl reload caddy` — Caddy gets the TLS cert automatically, no certbot needed.
+
+   If the server uses **Nginx** instead, add a server block proxying `namuste-cms.connectomni.in` to `127.0.0.1:3100`, then `sudo certbot --nginx -d namuste-cms.connectomni.in` for TLS.
+7. **Visit `https://namuste-cms.connectomni.in/admin`** and create the first admin user.
+8. **On `namuste-site`**, set `CMS_URL` and `NEXT_PUBLIC_CMS_URL` to `https://namuste-cms.connectomni.in` in its production environment (Vercel project settings).
 
 ### Redeploying after a change
 
 ```bash
 git pull
 docker compose -f docker-compose.prod.yml up -d --build
+# Only if the pulled change included a new migration file under src/migrations/:
+docker compose -f docker-compose.prod.yml run --rm migrate
 ```
 
 ### Uploaded media on redeploy

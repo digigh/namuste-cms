@@ -22,6 +22,25 @@ services:
     networks:
       - namuste-cms-net
 
+  # One-off migration runner: `docker compose -f docker-compose.prod.yml run --rm migrate`
+  # Uses the `builder` stage, which still has the full node_modules (incl. the payload CLI)
+  # that the final pruned `payload` image doesn't carry.
+  migrate:
+    build:
+      context: .
+      target: builder
+    profiles: ['tools']
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/namuste-cms
+      PAYLOAD_PUBLIC_SERVER_URL: https://namuste-cms.connectomni.in
+    depends_on:
+      - postgres
+    networks:
+      - namuste-cms-net
+    command: ['npx', 'payload', 'migrate']
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
