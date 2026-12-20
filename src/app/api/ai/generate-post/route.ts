@@ -34,35 +34,44 @@ export async function POST(req: NextRequest) {
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
-  let completion
+  let response
   try {
-    completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-5.1-mini',
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a skilled content writer for Namuste, an AI voice and chat receptionist platform for clinics, salons, distributors, agribusiness, FMCG and pharma businesses. Write clear, helpful, SEO-friendly blog posts. Respond with strict JSON only, no markdown fences.',
+    response = await openai.responses.create({
+      model: process.env.OPENAI_MODEL || 'gpt-6.2-sol',
+      instructions:
+        'You are a skilled content writer for Namuste, an AI voice and chat receptionist platform for clinics, salons, distributors, agribusiness, FMCG and pharma businesses. Write clear, helpful, SEO-friendly blog posts.',
+      input: `Write a blog post about: "${topic}".${tone ? ` Tone: ${tone}.` : ''}`,
+      text: {
+        format: {
+          type: 'json_schema',
+          name: 'blog_draft',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              excerpt: {
+                type: 'string',
+                description: '1-2 sentence summary used as a preview.',
+              },
+              paragraphs: {
+                type: 'array',
+                items: { type: 'string' },
+                description: 'The full body, split into plain-text paragraphs, no markdown syntax.',
+              },
+            },
+            required: ['title', 'excerpt', 'paragraphs'],
+            additionalProperties: false,
+          },
         },
-        {
-          role: 'user',
-          content: `Write a blog post about: "${topic}".${tone ? ` Tone: ${tone}.` : ''}
-Return ONLY valid JSON with this exact shape:
-{
-  "title": string,
-  "excerpt": string (1-2 sentences, used as a preview summary),
-  "paragraphs": string[] (the full body, split into plain-text paragraphs, no markdown syntax)
-}`,
-        },
-      ],
-      response_format: { type: 'json_object' },
+      },
     })
   } catch (err) {
     payload.logger.error(err, 'OpenAI generation failed')
     return NextResponse.json({ error: 'The AI request failed. Please try again.' }, { status: 502 })
   }
 
-  const raw = completion.choices[0]?.message?.content
+  const raw = response.output_text
   if (!raw) {
     return NextResponse.json({ error: 'The model returned no content.' }, { status: 502 })
   }
