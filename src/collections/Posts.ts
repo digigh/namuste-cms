@@ -12,6 +12,20 @@ export const Posts: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'publishedAt', 'updatedAt'],
+    livePreview: {
+      url: ({ data }) => {
+        const siteURL = process.env.SITE_URL || 'https://namuste.com'
+        const secret = process.env.PREVIEW_SECRET
+        if (!data?.slug || !secret) return null
+        return `${siteURL}/blog/${data.slug}?preview=true&secret=${secret}`
+      },
+    },
+    preview: (data, { req }) => {
+      const siteURL = process.env.SITE_URL || 'https://namuste.com'
+      const secret = process.env.PREVIEW_SECRET
+      if (!data?.slug || !secret) return null
+      return `${siteURL}/blog/${data.slug}?preview=true&secret=${secret}`
+    },
   },
   versions: {
     drafts: {
@@ -20,9 +34,15 @@ export const Posts: CollectionConfig = {
   },
   access: {
     // Logged-in editors see everything (drafts included).
-    // The public API only ever sees published posts.
+    // namuste-site's preview route presents the shared PREVIEW_SECRET to read a
+    // draft server-to-server, without a real login. The public API never sees it
+    // unless it's published.
     read: ({ req }) => {
       if (req.user) return true
+      const previewSecret = process.env.PREVIEW_SECRET
+      if (previewSecret && req.headers.get('x-preview-secret') === previewSecret) {
+        return true
+      }
       return {
         _status: {
           equals: 'published',
