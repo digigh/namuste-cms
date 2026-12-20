@@ -36,7 +36,7 @@ This project is deployed independently of anything else on the server: its own D
 
 1. **DNS** — point `namuste-cms.connectomni.in` at the server's IP (A record). _(Already done.)_
 2. **Clone this repo onto the server**, e.g. into `/srv/namuste-cms`.
-3. **Create `.env`** on the server from `.env.example` — set a strong random `PAYLOAD_SECRET`, the real `OPENAI_API_KEY`, and confirm `PAYLOAD_PUBLIC_SERVER_URL=https://namuste-cms.connectomni.in`.
+3. **Create `.env`** on the server from `.env.example` — set a strong random `PAYLOAD_SECRET`, the real `OPENAI_API_KEY`, confirm `PAYLOAD_PUBLIC_SERVER_URL=https://namuste-cms.connectomni.in`, and set `PREVIEW_SECRET` to the exact same value configured in namuste-site's own env vars (used by the Preview/Live Preview buttons).
 4. **Build and start it:**
    ```bash
    docker compose -f docker-compose.prod.yml up -d --build
