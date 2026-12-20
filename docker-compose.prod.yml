@@ -1,0 +1,45 @@
+version: '3'
+
+# Production deployment on the AWS server.
+# This project is intentionally isolated from any other projects on the same box:
+# its own containers, its own named volume, its own internal network, bound only
+# to 127.0.0.1 on the host (Nginx is what actually faces the internet).
+services:
+  payload:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/namuste-cms
+      PAYLOAD_PUBLIC_SERVER_URL: https://namuste-cms.connectomni.in
+    depends_on:
+      - postgres
+    ports:
+      - '127.0.0.1:3100:3000'
+    volumes:
+      - namuste_cms_media:/app/media
+    networks:
+      - namuste-cms-net
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: namuste-cms
+    volumes:
+      - namuste_cms_pgdata:/var/lib/postgresql/data
+    networks:
+      - namuste-cms-net
+
+networks:
+  namuste-cms-net:
+    name: namuste-cms-net
+
+volumes:
+  namuste_cms_pgdata:
+    name: namuste_cms_pgdata
+  namuste_cms_media:
+    name: namuste_cms_media
