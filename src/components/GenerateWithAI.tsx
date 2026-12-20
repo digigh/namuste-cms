@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Banner, Button, TextInput, useFormFields } from '@payloadcms/ui'
+import { Banner, Button, TextInput, useForm } from '@payloadcms/ui'
 
 const SparkleIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -23,7 +23,7 @@ export const GenerateWithAI: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
 
-  const dispatchFields = useFormFields(([, dispatch]) => dispatch)
+  const { getFields, replaceState } = useForm()
 
   const handleGenerate = async () => {
     if (!topic.trim()) {
@@ -48,9 +48,26 @@ export const GenerateWithAI: React.FC = () => {
         throw new Error(data.error || 'Failed to generate draft.')
       }
 
-      dispatchFields({ type: 'UPDATE', path: 'title', value: data.title })
-      dispatchFields({ type: 'UPDATE', path: 'excerpt', value: data.excerpt })
-      dispatchFields({ type: 'UPDATE', path: 'content', value: data.content })
+      // The Lexical field only resyncs its internal editor when `initialValue`
+      // changes (checked by identity) — updating `value` alone, even via a full
+      // replaceState, is not enough to make it re-render with new content.
+      const currentFields = getFields()
+      replaceState({
+        ...currentFields,
+        title: { ...currentFields.title, value: data.title, initialValue: data.title, valid: true },
+        excerpt: {
+          ...currentFields.excerpt,
+          value: data.excerpt,
+          initialValue: data.excerpt,
+          valid: true,
+        },
+        content: {
+          ...currentFields.content,
+          value: data.content,
+          initialValue: data.content,
+          valid: true,
+        },
+      })
       setDone(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
