@@ -10,6 +10,7 @@ import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
 import { Tags } from './collections/Tags'
 import { Comments } from './collections/Comments'
+import { LeadsCaptured } from './collections/LeadsCaptured'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -46,7 +47,7 @@ export default buildConfig({
       afterNavLinks: ['/components/PendingCommentsBadge#PendingCommentsBadge'],
     },
   },
-  collections: [Users, Media, Posts, Tags, Comments],
+  collections: [Users, Media, Posts, Tags, Comments, LeadsCaptured],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   serverURL: ownServerURL,

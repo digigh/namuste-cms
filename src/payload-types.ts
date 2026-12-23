@@ -72,6 +72,7 @@ export interface Config {
     posts: Post;
     tags: Tag;
     comments: Comment;
+    leads_captured: LeadsCaptured;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
+    leads_captured: LeadsCapturedSelect<false> | LeadsCapturedSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -241,6 +243,50 @@ export interface Comment {
   createdAt: string;
 }
 /**
+ * Every lead submitted on namuste-site (trial popup + contact/demo form), kept here as a durable backup alongside the Digicides webhook.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads_captured".
+ */
+export interface LeadsCaptured {
+  id: number;
+  fullName: string;
+  email?: string | null;
+  phone?: string | null;
+  /**
+   * Practice / clinic / company name, when the form collected one.
+   */
+  company?: string | null;
+  industry?: string | null;
+  source: 'trial_popup' | 'contact_form';
+  /**
+   * e.g. draft / submitted / skipped (trial popup) or 'submitted' (contact form).
+   */
+  status?: string | null;
+  /**
+   * Free-text notes or stated challenge, when the form collected one.
+   */
+  message?: string | null;
+  pageUrl?: string | null;
+  userAgent?: string | null;
+  ip?: string | null;
+  /**
+   * The exact payload namuste-site sent, kept in full in case a field above needs backfilling.
+   */
+  raw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  submittedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -283,6 +329,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'comments';
         value: number | Comment;
+      } | null)
+    | ({
+        relationTo: 'leads_captured';
+        value: number | LeadsCaptured;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -404,6 +454,27 @@ export interface CommentsSelect<T extends boolean = true> {
   email?: T;
   body?: T;
   approved?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads_captured_select".
+ */
+export interface LeadsCapturedSelect<T extends boolean = true> {
+  fullName?: T;
+  email?: T;
+  phone?: T;
+  company?: T;
+  industry?: T;
+  source?: T;
+  status?: T;
+  message?: T;
+  pageUrl?: T;
+  userAgent?: T;
+  ip?: T;
+  raw?: T;
+  submittedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
